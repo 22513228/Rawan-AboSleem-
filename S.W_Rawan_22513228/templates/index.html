@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t.app_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+
+        <div class="topbar">
+            <form class="lang-form" action="/set_language" method="post">
+                <span class="label">{{ t.language_label }}</span>
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <select name="lang" onchange="this.form.submit()">
+                    <option value="en" {% if lang == 'en' %}selected{% endif %}>EN</option>
+                    <option value="ar" {% if lang == 'ar' %}selected{% endif %}>AR</option>
+                </select>
+            </form>
+
+            <div class="font-controls" aria-label="font size controls">
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.bump(-0.1)">{{ t.font_smaller }}</button>
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.reset()">{{ t.font_reset }}</button>
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.bump(0.1)">{{ t.font_bigger }}</button>
+            </div>
+
+            <a class="logout" href="/logout">🚪 {{ t.logout }}</a>
+        </div>
+
+        <h1>{{ t.app_title }}</h1>
+
+        <form action="/predict" method="post">
+            {% for feat in feature_names %}
+                <div class="input-group">
+                    <input
+                        type="number"
+                        step="any"
+                        name="{{ feat }}"
+                        placeholder="{{ t.enter }} {{ feat }}"
+                        required
+                        data-voice="1"
+                        list="dl-{{ feat }}"
+                        inputmode="decimal"
+                    >
+                    <datalist id="dl-{{ feat }}"></datalist>
+                </div>
+            {% endfor %}
+            <button
+                type="button"
+                class="mic mic-global"
+                data-voice-global="1"
+                aria-label="voice input"
+                title="Voice input"
+            >🎤</button>
+            <button type="submit">{{ t.predict }}</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result">
+            <h2>{{ prediction_text }}</h2>
+        </div>
+        {% endif %}
+
+    </div>
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>

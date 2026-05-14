@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t.login_title }} - {{ t.app_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container" style="max-width: 420px;">
+        <div class="topbar compact">
+            <form class="lang-form" action="/set_language" method="post">
+                <span class="label">{{ t.language_label }}</span>
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <select name="lang" onchange="this.form.submit()">
+                    <option value="en" {% if lang == 'en' %}selected{% endif %}>EN</option>
+                    <option value="ar" {% if lang == 'ar' %}selected{% endif %}>AR</option>
+                </select>
+            </form>
+
+            <div class="font-controls" aria-label="font size controls">
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.bump(-0.1)">{{ t.font_smaller }}</button>
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.reset()">{{ t.font_reset }}</button>
+                <button type="button" class="mini" onclick="window.UIFont && window.UIFont.bump(0.1)">{{ t.font_bigger }}</button>
+            </div>
+        </div>
+
+        <h1>🔐 {{ t.login_title }}</h1>
+
+        {% if error %}
+        <div class="error-box">
+            ⚠️ {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="/login" method="post">
+            <div class="input-group full">
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="{{ t.username_placeholder }}"
+                    required
+                    data-voice="1"
+                    list="dl-username"
+                    autocomplete="username"
+                >
+                <datalist id="dl-username"></datalist>
+            </div>
+            <div class="input-group full">
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="{{ t.password_placeholder }}"
+                    required
+                    data-voice="1"
+                    style="flex: 1 1 100%; width: 100%;"
+                    autocomplete="current-password"
+                >
+            </div>
+            <button
+                type="button"
+                class="mic mic-global"
+                data-voice-global="1"
+                aria-label="voice input"
+                title="Voice input"
+            >🎤</button>
+            <button type="submit">{{ t.login_button }}</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>
+
+
+
